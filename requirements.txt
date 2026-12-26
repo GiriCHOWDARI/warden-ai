@@ -1,0 +1,20 @@
+# Core
+fastapi
+uvicorn[standard]
+pydantic>=2
+langgraph
+langchain-core
+langchain-groq
+groq
+tenacity
+
+# Security scanning
+requests          # OSV.dev API calls
+
+# Test generation / validation
+sentence-transformers   # embedding-based dedup, carried over from ai-test-generation-agent
+
+# Dev / test
+pytest
+pytest-asyncio
+httpx
