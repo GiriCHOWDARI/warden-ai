@@ -4,8 +4,10 @@ Agentic AI platform for code review, test generation, and security scanning —
 a SOLID-designed, pluggable multi-agent pipeline, built as an open-source
 showcase project.
 
-> Status: architecture designed, implementation starting. See the design docs
-> below before browsing the code — they explain *why* it's structured this way.
+> Status: implemented and live at
+> https://warden-app-50049495432.development.catalystappsail.in — try
+> `GET /healthz` or `POST /api/analyze`. See the design docs below before
+> browsing the code — they explain *why* it's structured this way.
 
 ## What it does
 
@@ -30,6 +32,23 @@ Warden produces:
 
 Python, FastAPI, LangGraph, Groq (LLM), OSV.dev (dependency CVEs), React +
 Tailwind (dashboard), deployed on Zoho Catalyst AppSail.
+
+## Deployment note
+
+The repo's `requirements.txt` is a normal, pip-installable reference of the
+runtime dependencies — use it to run Warden locally (`pip install -r
+requirements.txt`).
+
+The live deployment on Zoho Catalyst AppSail does **not** install from it,
+though: AppSail's `build_path` only extracts the files you give it and runs
+the startup command directly — it never runs `pip install`. So the actual
+deployed bundle vendors every dependency's files flatly alongside `run.py`
+(relying on Python's default `sys.path` behavior), built for the exact
+Python ABI AppSail runs (`cp314` wheels, downloaded cross-platform with `pip
+download --platform ... --python-version 3.14 --implementation cp --abi
+cp314`, since compiled extensions like `pydantic_core` are ABI-specific).
+That bundle isn't committed here — if you're deploying your own fork to
+AppSail, you'll need to build it the same way.
 
 ## License
 
