@@ -23,6 +23,9 @@ Warden produces:
 
 ## Design docs
 
+- [End-to-End Documentation](docs/DOCUMENTATION.md) — plain-language overview,
+  architecture, and a glossary of every non-obvious term used in the project
+  (LangGraph, reasoning-effort truncation, AppSail vendoring/ABI matching, and more).
 - [High-Level Design](docs/HLD.md) — pipeline, actors, SOLID mapping, design
   patterns, deployment.
 - [Low-Level Design](docs/LLD.md) — package layout, interfaces, data models,
