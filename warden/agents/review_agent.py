@@ -4,6 +4,7 @@ same report shape as security findings. See docs/LLD.md s2."""
 from __future__ import annotations
 
 import json
+import re
 import uuid
 
 from warden.core.interfaces import LLMClient
@@ -17,6 +18,36 @@ _SYSTEM_PROMPT = (
     '"message": str, "line": int|null}]}. Keep summary to 2-3 sentences.'
 )
 
+# LLMs reliably follow "reply ONLY with JSON" most of the time, but not
+# always: a markdown code fence or a stray sentence before/after the object
+# is common enough in practice that treating it as a hard parse failure
+# (and throwing away a perfectly good review) would be the wrong trade-off.
+_FENCE_RE = re.compile(r"```(?:json)?\s*(.*?)\s*```", re.DOTALL)
+_FIRST_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
+
+
+def _extract_json(raw: str) -> dict:
+    """Best-effort extraction of a JSON object from an LLM response that may
+    wrap it in a markdown fence or surround it with prose. Raises
+    json.JSONDecodeError (caught by the caller) if nothing parseable is
+    found, same as a bare json.loads would."""
+    candidates = [raw]
+    fence_match = _FENCE_RE.search(raw)
+    if fence_match:
+        candidates.insert(0, fence_match.group(1))
+    object_match = _FIRST_OBJECT_RE.search(raw)
+    if object_match:
+        candidates.insert(0, object_match.group(0))
+
+    last_error: json.JSONDecodeError | None = None
+    for candidate in candidates:
+        try:
+            return json.loads(candidate)
+        except json.JSONDecodeError as exc:
+            last_error = exc
+    assert last_error is not None
+    raise last_error
+
 
 class ReviewAgent:
     def __init__(self, llm: LLMClient) -> None:
@@ -26,7 +57,7 @@ class ReviewAgent:
         user_prompt = f"File: {ctx.source_path}\n\n```{ctx.language}\n{ctx.content}\n```"
         try:
             raw = self._llm.complete(_SYSTEM_PROMPT, user_prompt)
-            data = json.loads(raw)
+            data = _extract_json(raw)
             summary = str(data.get("summary", "")).strip()
             findings = [
                 Finding(
