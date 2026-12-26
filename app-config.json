@@ -1,0 +1,8 @@
+{
+	"command": "sh -c 'python3 run.py'",
+	"build_path": "./",
+	"stack": "python_3_14",
+	"env_variables": {},
+	"memory": 256,
+	"scripts": {}
+}

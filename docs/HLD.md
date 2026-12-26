@@ -20,9 +20,17 @@ LLM call, because that pluggability is itself the point being demonstrated.
 - **Web UI** (React + Tailwind) — paste code, upload a file, or submit a GitHub
   URL; watches a job's progress live; reads the final report.
 - **REST API** (FastAPI)
-  - `POST /api/analyze` — submit a job, returns `{job_id}`
-  - `GET /api/jobs/{id}` — poll job status + full report
-- **WebSocket** `/ws/jobs/{id}` — streamed per-agent progress events.
+  - `POST /api/analyze` — v1 implementation: synchronous. Submits code (and
+    optionally a `requirements.txt`), runs the full LangGraph pipeline, and
+    returns the complete `Job` (review + tests + security) in one response.
+    Chosen for v1 because a single file/snippet analysis finishes in a few
+    seconds, and a synchronous call is far easier to verify end-to-end (one
+    `curl`, one response) than an async job + poll/WS round trip.
+  - `GET /api/jobs/{id}` + **WebSocket** `/ws/jobs/{id}` — planned v2: once
+    analysis covers whole repositories (longer-running), move to
+    submit-job-and-poll/stream semantics. The `Job`/`Repository` abstractions
+    are already shaped for this (see docs/LLD.md s2), so this is additive,
+    not a rewrite.
 
 ## 3. Pipeline (LangGraph state machine)
 
