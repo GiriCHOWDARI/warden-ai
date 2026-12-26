@@ -6,9 +6,11 @@ from __future__ import annotations
 
 import os
 import uuid
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from warden.api.schemas import AnalyzeRequest, AnalyzeResponse
 from warden.core.models import CodeContext
@@ -54,3 +56,14 @@ def analyze(req: AnalyzeRequest):
         {"job_id": job_id, "ctx": ctx, "requirements_ctx": requirements_ctx}
     )
     return AnalyzeResponse(job=result["job"])
+
+
+# Serve the built frontend (frontend/dist) as static files, same-origin with
+# the API above, so the deployed app is a single URL. Registered last: every
+# API route above is matched first, and this mount only catches whatever
+# falls through (the SPA's own assets, and "/" via html=True). If the
+# frontend hasn't been built yet (local dev without `npm run build`), skip
+# the mount instead of crashing the whole app on startup.
+_frontend_dist = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+if _frontend_dist.is_dir():
+    app.mount("/", StaticFiles(directory=_frontend_dist, html=True), name="frontend")
