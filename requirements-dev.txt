@@ -1,0 +1,5 @@
+# Additional dependencies for local development and testing only.
+# Not installed in the deployed AppSail bundle.
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0
