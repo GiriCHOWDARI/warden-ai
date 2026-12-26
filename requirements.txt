@@ -11,9 +11,6 @@ tenacity
 # Security scanning
 requests          # OSV.dev API calls
 
-# Test generation / validation
-sentence-transformers   # embedding-based dedup, carried over from ai-test-generation-agent
-
 # Dev / test
 pytest
 pytest-asyncio
